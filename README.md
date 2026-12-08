@@ -1,4 +1,4 @@
-# EventHub — лабораторна робота №7 з ОС, варіант 1
+# EventHub - лабораторна робота №7 з ОС, варіант 1
 
 Контракт команди. Змінюється лише за згодою всіх трьох.
 Linux (Ubuntu), C++17, g++.
@@ -7,7 +7,7 @@ Linux (Ubuntu), C++17, g++.
 
 | Учасник | Роль | Файли |
 |---|---|---|
-| Якимович М. Р. | сервер (Broker), CPU і RAM | server/server.cpp, server/metrics.h, Makefile |
+| Якимович Максим | сервер (Broker), CPU і RAM | server/server.cpp, server/metrics.h, Makefile |
 | Чемерис Данило | клієнт, T7 | client/client.cpp, client/load.cpp, common/protocol.h |
 | Науменко Богдан | Archive, журнал, тести T1–T6 | archive/archive.cpp, common/journal.h, tests/ |
 
@@ -16,7 +16,7 @@ Linux (Ubuntu), C++17, g++.
     client A, B, C  <-- TCP 127.0.0.1:50707 -->  server  <-- 2 анонімні pipe -->  archive
 
 - server запускає archive (fork + exec): pipe команд -> stdin, pipe відповідей <- stdout.
-- Діагностика всіх програм — лише в stderr.
+- Діагностика всіх програм - лише в stderr.
 - Кожна програма ігнорує SIGPIPE.
 
 ## 3. Збирання та запуск (з кореня репозиторію)
@@ -26,32 +26,32 @@ Linux (Ubuntu), C++17, g++.
     ./build/client --port 50707 --id A
     ./build/load   --port 50707 --clients 5
 
-server запускає ./build/archive з одним аргументом — каталогом даних: data.
+server запускає ./build/archive з одним аргументом - каталогом даних: data.
 
-## 4. Протокол клієнт — сервер
+## 4. Протокол клієнт - сервер
 
-Рядок UTF-8, поля через `;`, кінець — LF. Поля не містять `;`, CR, LF.
-Запит — до 512 байтів, відповідь і подія — до 4096 байтів (разом з LF).
+Рядок UTF-8, поля через `;`, кінець - LF. Поля не містять `;`, CR, LF.
+Запит - до 512 байтів, відповідь і подія - до 4096 байтів (разом з LF).
 
     REQ;<request_id>;<client_id>;<OP>;<arg1>;...
     RES;<request_id>;OK;<data1>;...
     RES;<request_id>;ERR;<code>
     EVT;EVENT;<event_id>;<topic>;<value>
 
-- request_id — додатне ціле, зростає в межах з'єднання.
-- client_id — A, B, C або L1…L10.
+- request_id - додатне ціле, зростає в межах з'єднання.
+- client_id - A, B, C або L1…L10.
 - Клієнт має не більше одного незавершеного запиту; чекає відповідь до 10 с.
 - EVT може прийти будь-коли.
 
 | OP | Аргументи | Успішна відповідь | Правила |
 |---|---|---|---|
-| HELLO | — | OK;<server_pid>;<archive_pid> | перший запит; зайнятий ID -> DUPLICATE |
+| HELLO | - | OK;<server_pid>;<archive_pid> | перший запит; зайнятий ID -> DUPLICATE |
 | PROBE | token | OK;<token> | проходить через archive; стан не змінює |
 | SUB | topic | OK;<topic> | повторна підписка не дублює доставку |
 | UNSUB | topic | OK;<topic> | OK, навіть якщо підписки не було |
 | PUB | event_id;topic;value | OK;<event_id> | спершу ACK від archive, потім RES і EVT підписникам |
-| STATS | — | OK;TEMP=<n>;BUILD=<n>;SUBS=<список> | список: A:TEMP,B:BUILD або `-` |
-| QUIT | — | OK;BYE | сервер закриває з'єднання |
+| STATS | - | OK;TEMP=<n>;BUILD=<n>;SUBS=<список> | список: A:TEMP,B:BUILD або `-` |
+| QUIT | - | OK;BYE | сервер закриває з'єднання |
 
 - topic: TEMP або BUILD.
 - token, event_id: 1–32 символи [A-Za-z0-9_-].
@@ -85,7 +85,7 @@ HELLO клієнт надсилає сам після підключення. Д
 
 Клієнт перетворює їх на REQ і не перевіряє сам: помилки повертає сервер.
 
-## 5. Протокол сервер — archive
+## 5. Протокол сервер - archive
 
 Той самий формат рядка (поля через `;`, LF, до 512 байтів).
 
@@ -98,7 +98,7 @@ HELLO клієнт надсилає сам після підключення. Д
 | archive -> server | ERR;<seq>;<BAD_REQUEST або WRITE_FAILED> | не виконано |
 | server -> archive | END | завершитися з кодом 0, без відповіді |
 
-- На одну команду — одна відповідь. Сервер веде лише один обмін одночасно.
+- На одну команду - одна відповідь. Сервер веде лише один обмін одночасно.
 - Сервер чекає відповідь 5 с. Тайм-аут або EOF -> archive вважається втраченим.
 - archive надсилає ACK лише після запису у файл і flush.
 - EOF на stdin -> archive завершується.
@@ -115,9 +115,9 @@ HELLO клієнт надсилає сам після підключення. Д
 
 ## 7. Файли даних (каталог data/)
 
-- events.csv — пише archive; заголовок `event_id,topic,value`; створюється заново при запуску.
+- events.csv - пише archive; заголовок `event_id,topic,value`; створюється заново при запуску.
 - journal_server.csv, journal_archive.csv, journal_client_<ID>.csv.
-- Заголовок журналу: `time,pid,role,client_id,request_or_event,operation,result,object_id`. Порожнє значення — `-`.
+- Заголовок журналу: `time,pid,role,client_id,request_or_event,operation,result,object_id`. Порожнє значення - `-`.
 
 ## 8. Спільні модулі (назви та сигнатури не змінювати)
 
@@ -130,7 +130,7 @@ common/protocol.h (Чемерис). Працює і з сокетами, і з p
     class LineReader {
     public:
         LineReader(int fd, std::size_t max_len);   // max_len разом з LF
-        // line — без LF і CR; timeout_ms < 0 — чекати без обмеження
+        // line - без LF і CR; timeout_ms < 0 - чекати без обмеження
         ReadStatus read_line(std::string& line, int timeout_ms);
     };
     bool write_all(int fd, const std::string& data);   // дописує все або false
